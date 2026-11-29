@@ -152,6 +152,7 @@ async function refresh() {
     const r = await adapter.refresh(state.mode);
     if (r?.skipped) toast('A sync ran moments ago. Showing the latest.');
     else if (r && !r.ok) toast(r.message ? `Sync failed: ${r.message}` : 'Sync failed');
+    else if (r?.message) toast(r.message);
     await load({ quiet: true });
   } catch (e) {
     toast(`Sync failed: ${e.message}`);

@@ -161,7 +161,7 @@ export function createSupabaseAdapter() {
         try { const body = await error.context?.json?.(); if (body?.error) msg = body.error; } catch { /* keep msg */ }
         return { ok: false, message: msg };
       }
-      return { ok: data?.status !== 'error', message: data?.message || null, skipped: data?.status === 'skipped' };
+      return { ok: data?.status === 'ok' || data?.status === 'skipped', message: data?.message || null, skipped: data?.status === 'skipped' };
     },
 
     // settings.value is the only column the app may update (column grant);
