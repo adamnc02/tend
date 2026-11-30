@@ -57,7 +57,7 @@ export function renderResults(ctx) {
     <section class="card">
       <div class="row-between"><span class="label">Strategies</span><span class="small muted">vs core</span></div>
       <div>${r.strategies.map((s) => `<div class="strategy"><div><b>${esc(s.name)}</b><span class="small muted">${s.slice === 'core' ? 'Core' : 'Active'} · ${s.trades} trades · hit rate ${s.hitRate == null ? '—' : s.hitRate + '%'}</span></div>
-        <span class="fig ${s.vsCore == null ? 'muted' : signClass(s.vsCore)}" style="font-weight:600">${s.vsCore == null ? 'rule-based' : pts(s.vsCore)}</span></div>`).join('')}</div>
+        <span class="fig ${s.vsCore == null ? 'muted' : signClass(s.vsCore, 1)}" style="font-weight:600">${s.vsCore == null ? 'rule-based' : pts(s.vsCore)}</span></div>`).join('')}</div>
     </section>
     <section class="card">
       <div class="row-between"><span class="label">${esc(r.monthly.month)} review</span><span class="small muted">Written by Claude</span></div>

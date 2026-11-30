@@ -36,9 +36,12 @@ export function pts(n, { dp = 1 } = {}) {
   return r < 0 ? `${MINUS}${s} pts` : r > 0 ? `+${s} pts` : `${s} pts`;
 }
 
-export function signClass(n) {
+// Colour follows the figure as shown: anything that rounds to zero at dp is neutral.
+// dp matches the formatter beside it: 2 for money, 1 for pct and pts.
+export function signClass(n, dp = 2) {
   if (n == null || !Number.isFinite(n)) return '';
-  return n > 0 ? 'gain' : n < 0 ? 'loss' : '';
+  const r = Number(n.toFixed(dp));
+  return r > 0 ? 'gain' : r < 0 ? 'loss' : '';
 }
 
 export function num(n, dp = 0) {
