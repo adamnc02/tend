@@ -129,7 +129,7 @@ export function renderPortfolio(ctx) {
   const laptop = `<div class="only-laptop content">
     <div class="grid">
       <section class="card kpi"><span class="k-label">Total value</span><span class="k-value">${money(pv.total)}</span><span class="k-sub">${dayLine}${dayLine && allLine ? ' · ' : ''}${allLine.replace('class="muted"', `class="${signClass(allTime, 1)}"`)}</span></section>
-      <section class="card kpi"><span class="k-label">Cash</span><span class="k-value">${money(pv.cash)}</span><span class="k-sub">${pct(pv.cashPct, { dp: 0 })} of portfolio</span></section>
+      <section class="card kpi"><span class="k-label">Cash</span><span class="k-value">${money(pv.cash)}</span><span class="k-sub">${pv.reserved ? `+ ${money(pv.reserved)} reserved for orders` : `${pct(pv.cashPct, { dp: 0 })} of portfolio`}</span></section>
       <section class="card kpi"><span class="k-label">Core / active split</span>${splitBar(pv)}${splitLegend(pv, { stacked: true })}</section>
       ${isa ? `<section class="card kpi"><div class="row-between"><span class="k-label">ISA allowance ${esc(isa.taxYear)}</span><span class="small"><b class="fig">${money(isa.used, { dp: 0 })}</b> of ${money(isa.allowance, { dp: 0 })}</span></div>${progress(isa.used, isa.allowance)}<span class="k-sub">${money(Math.max(0, isa.allowance - isa.used), { dp: 0 })} left · resets 6 April</span></section>` : ''}
     </div>

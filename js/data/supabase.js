@@ -116,7 +116,8 @@ export function createSupabaseAdapter() {
         const s = stateBy.get(a.id) || {};
         return {
           id: a.id, kind: a.kind, label: a.label,
-          totalValue: n(s.total_value), cash: s.synced_at ? n(s.cash_available) + n(s.cash_reserved) + n(s.cash_in_pies) : null,
+          totalValue: n(s.total_value), cash: s.synced_at ? n(s.cash_available) + n(s.cash_in_pies) : null,
+          reserved: s.synced_at ? n(s.cash_reserved) : null,
           syncedAt: s.synced_at || null, lastError: s.last_error || null, lastErrorAt: s.last_error_at || null,
         };
       }).filter((a) => a.syncedAt);
