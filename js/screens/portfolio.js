@@ -23,7 +23,7 @@ export function openRecs(data, now = new Date()) {
 }
 
 function holdingRow(r) {
-  const today = r.todayPct == null ? '' : `<span class="${signClass(r.todayPct)}">${pct(r.todayPct, { sign: true })}</span> · `;
+  const today = r.todayPct == null ? '' : `<span class="${signClass(r.todayPct, 1)}">${pct(r.todayPct, { sign: true })}</span> · `;
   const weight = r.slice === 'core'
     ? `${pct(r.weight)} / target ${r.target == null ? '—' : pct(r.target, { dp: 0 })}`
     : r.slice === 'active' ? `${pct(r.weight)} / cap ${pct(r.cap, { dp: 0 })}` : `${pct(r.weight)} of portfolio`;
@@ -83,7 +83,7 @@ function table(pv) {
       <td>${sliceTag(r.slice)}</td>
       <td>${esc(r.accountLabel)}</td>
       <td class="r fig">${money(r.value)}</td>
-      <td class="r fig ${signClass(r.todayPct)}">${r.todayPct == null ? '—' : pct(r.todayPct, { sign: true })}</td>
+      <td class="r fig ${signClass(r.todayPct, 1)}">${r.todayPct == null ? '—' : pct(r.todayPct, { sign: true })}</td>
       <td class="r fig">${pct(r.weight)}</td>
       <td class="r fig">${r.slice === 'core' ? (r.target == null ? '—' : pct(r.target, { dp: 0 })) : r.slice === 'active' ? pct(r.cap, { dp: 0 }) : '—'}</td>
     </tr>`).join('')}</tbody></table></div></section>
@@ -128,7 +128,7 @@ export function renderPortfolio(ctx) {
 
   const laptop = `<div class="only-laptop content">
     <div class="grid">
-      <section class="card kpi"><span class="k-label">Total value</span><span class="k-value">${money(pv.total)}</span><span class="k-sub">${dayLine}${dayLine && allLine ? ' · ' : ''}${allLine.replace('class="muted"', `class="${signClass(allTime)}"`)}</span></section>
+      <section class="card kpi"><span class="k-label">Total value</span><span class="k-value">${money(pv.total)}</span><span class="k-sub">${dayLine}${dayLine && allLine ? ' · ' : ''}${allLine.replace('class="muted"', `class="${signClass(allTime, 1)}"`)}</span></section>
       <section class="card kpi"><span class="k-label">Cash</span><span class="k-value">${money(pv.cash)}</span><span class="k-sub">${pct(pv.cashPct, { dp: 0 })} of portfolio</span></section>
       <section class="card kpi"><span class="k-label">Core / active split</span>${splitBar(pv)}${splitLegend(pv, { stacked: true })}</section>
       ${isa ? `<section class="card kpi"><div class="row-between"><span class="k-label">ISA allowance ${esc(isa.taxYear)}</span><span class="small"><b class="fig">${money(isa.used, { dp: 0 })}</b> of ${money(isa.allowance, { dp: 0 })}</span></div>${progress(isa.used, isa.allowance)}<span class="k-sub">${money(Math.max(0, isa.allowance - isa.used), { dp: 0 })} left · resets 6 April</span></section>` : ''}

@@ -5,7 +5,7 @@ import {
   taxYear, isaUsed, netContributions, historySeries, todayChange, portfolioView, confidence,
   expiryText, lseOpen, staleMinutes, periodSlice, londonDay,
 } from '../js/model.js';
-import { money, pct, pts, MINUS } from '../js/format.js';
+import { money, pct, pts, signClass, MINUS } from '../js/format.js';
 import { buildSample } from '../js/data/sample.js';
 
 test('tax year runs 6 April to 5 April', () => {
@@ -129,4 +129,15 @@ test('formatting uses the real minus sign and 2dp money', () => {
   assert.equal(pct(-0.06), '−0.1%');
   assert.equal(pct(0.04, { sign: true }), '0.0%');
   assert.equal(pts(2.7), '+2.7 pts');
+});
+
+test('gain/loss colour follows the rounded figure, not the raw one', () => {
+  // −£0.90 on £5,000 is −0.018%: shown as 0.0%, so it must not be red.
+  assert.equal(pct(-0.018, { sign: true }), '0.0%');
+  assert.equal(signClass(-0.018, 1), '');
+  assert.equal(signClass(-0.06, 1), 'loss');
+  assert.equal(signClass(0.06, 1), 'gain');
+  assert.equal(signClass(-0.004), '');
+  assert.equal(signClass(-0.9), 'loss');
+  assert.equal(signClass(null), '');
 });

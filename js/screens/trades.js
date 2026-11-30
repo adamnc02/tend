@@ -116,7 +116,7 @@ function renderDemoTrades(ctx) {
   const since = s?.startValue ? ((value - s.startValue) / s.startValue) * 100 : null;
   const trades = d.autoTrades || [];
   const summary = `<div class="grid">
-    <section class="card kpi"><span class="k-label">Paper account</span><span class="k-value">${d.accounts.length ? money(value) : '—'}</span><span class="k-sub ${signClass(since)}">${since == null ? 'Not synced yet' : `${pct(since, { sign: true })} since demo start`}</span></section>
+    <section class="card kpi"><span class="k-label">Paper account</span><span class="k-value">${d.accounts.length ? money(value) : '—'}</span><span class="k-sub ${signClass(since, 1)}">${since == null ? 'Not synced yet' : `${pct(since, { sign: true })} since demo start`}</span></section>
     <section class="card kpi"><span class="k-label">Demo trades this month</span><span class="k-value">${s ? s.tradesThisMonth : 0}</span><span class="k-sub">of ${esc(d.settings.active_trades_per_month)} allowed</span></section>
     <section class="card kpi only-laptop"><span class="k-label">Guardrail breaches</span><span class="k-value">${s ? s.breaches : 0}</span><span class="k-sub gain">Since demo start</span></section>
     <section class="card kpi only-laptop"><span class="k-label">Duplicate orders</span><span class="k-value">${s ? s.duplicates : 0}</span><span class="k-sub gain">Since demo start</span></section>
