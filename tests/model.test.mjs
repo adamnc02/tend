@@ -141,3 +141,16 @@ test('gain/loss colour follows the rounded figure, not the raw one', () => {
   assert.equal(signClass(-0.9), 'loss');
   assert.equal(signClass(null), '');
 });
+
+test('cash is free cash; money reserved for orders is separate but still uninvested', () => {
+  // Trading 212 Practice on 2026-11-30: £4,000 free, £500 reserved for a pending order, £499.10 of Apple.
+  const v = portfolioView({
+    accounts: [{ id: 'd', kind: 'invest', label: 'Paper', totalValue: 4999.10, cash: 4000, reserved: 500 }],
+    positions: [{ accountId: 'd', ticker: 'AAPL_US_EQ', symbol: 'AAPL', name: 'Apple', value: 499.10 }],
+    instruments: [],
+    settings: { split: { core: 80, active: 20 }, max_active_position_pct: 5 },
+  });
+  assert.equal(v.cash, 4000);
+  assert.equal(v.reserved, 500);
+  assert.equal(Math.round(v.cashPct + v.other.pct), 100);
+});

@@ -82,10 +82,10 @@ are relative to now, so countdowns read correctly. Everything is in memory: a re
 | Figure | Rule |
 |---|---|
 | Total value | Sum of each account's Trading 212 `totalValue` |
-| Cash | `availableToTrade + reservedForOrders + inPies`, summed |
+| Cash | `availableToTrade + inPies`, summed (matches Trading 212's cash figure). `reservedForOrders` is shown beneath it as "reserved for orders" when non-zero |
 | Core weight | Holding value ÷ total core value, against its target |
 | Active weight | Holding value ÷ total portfolio, against `max_active_position_pct` |
-| Split | Core, active, other (not on the allow-list) and cash, each ÷ total |
+| Split | Core, active, other (not on the allow-list) and cash (free + reserved), each ÷ total |
 | History | Daily total across accounts; an account missing a day carries its last value forward |
 | Today's change | Total now − the last daily total before today − today's deposits + today's withdrawals |
 | All time | (Total − net contributions) ÷ net contributions; net = deposits − withdrawals |

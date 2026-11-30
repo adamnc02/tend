@@ -104,7 +104,8 @@ export function periodSlice(series, period, today) {
 }
 
 // The Portfolio screen, computed.
-//   accounts:  [{ id, kind, label, totalValue, cash }]
+//   accounts:  [{ id, kind, label, totalValue, cash, reserved }]
+//     cash is free cash (what Trading 212 shows as cash); reserved is cash held for pending orders.
 //   positions: [{ accountId, ticker, symbol, name, value, currentPrice, prevPrice }]
 //   instruments (the allow-list): [{ ticker, slice, targetWeight }]
 //   settings:  { split: { core, active }, max_active_position_pct }
@@ -113,6 +114,7 @@ export function portfolioView({ accounts, positions, instruments, settings }) {
   const acc = new Map(accounts.map((a) => [a.id, a]));
   const total = round2(accounts.reduce((s, a) => s + (a.totalValue || 0), 0));
   const cash = round2(accounts.reduce((s, a) => s + (a.cash || 0), 0));
+  const reserved = round2(accounts.reduce((s, a) => s + (a.reserved || 0), 0));
 
   const rows = positions.map((p) => {
     const c = cfg.get(p.ticker);
@@ -143,8 +145,9 @@ export function portfolioView({ accounts, positions, instruments, settings }) {
   const byValue = (a, b) => b.value - a.value;
 
   return {
-    total, cash,
-    cashPct: share(cash),
+    total, cash, reserved,
+    // The split bar's cash segment is all uninvested money, so the segments sum to 100.
+    cashPct: share(cash + reserved),
     core: { value: coreValue, pct: share(coreValue), target: settings.split.core, rows: rows.filter((r) => r.slice === 'core').sort(byValue) },
     active: { value: activeValue, pct: share(activeValue), cap: settings.split.active, rows: rows.filter((r) => r.slice === 'active').sort(byValue) },
     other: { value: otherValue, pct: share(otherValue), rows: rows.filter((r) => r.slice === 'other').sort(byValue) },

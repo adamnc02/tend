@@ -150,7 +150,7 @@ export function buildSample(now = new Date()) {
   ];
 
   // ------------------------------------------------------------------ demo
-  const demoAccounts = [{ id: 'demo-invest', kind: 'invest', label: 'Paper', cash: 1804.22, totalValue: 51384.20 }];
+  const demoAccounts = [{ id: 'demo-invest', kind: 'invest', label: 'Paper', cash: 1554.22, reserved: 250.00, totalValue: 51384.20 }];
   const demoPositions = positions([
     ['VWRP', 0, 25010.40, 0.4, 118.20],
     ['VAGS', 0, 11620.18, -0.1, 23.64],
