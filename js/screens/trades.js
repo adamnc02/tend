@@ -40,7 +40,7 @@ function detail(r, ctx) {
         <p class="small muted" style="padding-top:8px">Core recommendations follow a rule (drift, contribution, rebalance), so the rating shows how clear the rule is, not a prediction.</p></div>`
     : `<div class="inputs">
         ${r.inputs.map((i) => `<div class="in"><span class="k">${esc(i.label)}</span><span class="v">${esc(i.value)} ${dots(i.score)}</span></div>`).join('')}
-        <div class="in"><span class="k">Score</span><span class="v">${c.total} of ${c.max} · ${esc(c.band)} is ${esc(c.range)}</span></div>
+        <div class="in"><span class="k">Score</span><span class="v">${c.total} of ${c.max} · ${c.capped ? `Low: ${c.capped === 'benchmark' ? 'doesn’t beat its benchmark' : 'too few signals'}` : `${esc(c.band)} is ${esc(c.range)}`}</span></div>
       </div>`;
 
   const actions = exp

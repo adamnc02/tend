@@ -99,7 +99,7 @@ are relative to now, so countdowns read correctly. Everything is in memory: a re
 | All time | (Total − net contributions) ÷ net contributions; net = deposits − withdrawals |
 | Holding today % | Current price ÷ yesterday's last price − 1 (same currency units, so pence vs pounds cancels) |
 | ISA used | ISA-account deposits − withdrawals between 6 April and 5 April (London), floored at 0 |
-| Confidence | Six inputs scored 0–2, total banded by `confidence_bands`; a sample-size score of 0 caps at Low |
+| Confidence | Six inputs scored 0–2, total banded by `confidence_bands`; a score of 0 for sample size or for out-of-sample return (not beating the benchmark) caps at Low, as tend-research scores it; `capped` says which, and Trades shows the reason |
 | Stale prices | Last good sync older than `stale_price_minutes` while the LSE is open (weekdays 08:00–16:30 London) |
 
 ## 5. Service worker

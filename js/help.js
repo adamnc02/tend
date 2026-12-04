@@ -129,6 +129,7 @@ export const TOPICS = {
         <li><b>Cost drag</b>: yearly return lost to trading costs.${t('cost_drag_pct', (a, b) => `Under ${n(a, 1)} point scores; under ${n(b, 1)} is strong.`)}</li>
         <li><b>Years tested</b>: more years make every figure more trustworthy.</li>
       </ul>
+      <p>Each figure scores 0 to 2, and the total gives the band: Low, Medium or High. Two things make it Low whatever the total: not beating the benchmark, and too few trades${threshold(s, 'min_signals', (a) => ` (fewer than ${n(a)})`)}.</p>
       <p>No single figure decides: a high return from 8 trades over 2 years is likely luck. Losing to the core is a useful answer. And past results don't guarantee future ones; testing filters out rules that never worked, it can't promise one keeps working.</p>`;
     },
   },

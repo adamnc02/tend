@@ -154,16 +154,19 @@ export function portfolioView({ accounts, positions, instruments, settings }) {
   };
 }
 
-// Confidence: six inputs scored 0–2, banded by thresholds from config. A
-// sample-size score of 0 caps the band at Low (spec: small samples cap at Low).
+// Confidence: six inputs scored 0–2, banded by thresholds from config. Two
+// scores of 0 cap the band at Low whatever the total, as tend-research's
+// scoring does: sample size (too few signals) and out-of-sample return (not
+// beating the benchmark). `capped` says which.
 export function confidence(inputs, bands) {
   const total = inputs.reduce((s, i) => s + i.score, 0);
   const max = inputs.length * 2;
   let band = total >= bands.high_min ? 'High' : total >= bands.medium_min ? 'Medium' : 'Low';
-  const sample = inputs.find((i) => i.key === 'sample_size');
-  if (sample && sample.score === 0) band = 'Low';
+  const zero = (key) => inputs.find((i) => i.key === key)?.score === 0;
+  const capped = zero('oos_return') ? 'benchmark' : zero('sample_size') ? 'sample' : null;
+  if (capped) band = 'Low';
   const range = band === 'High' ? `${bands.high_min}–${max}` : band === 'Medium' ? `${bands.medium_min}–${bands.high_min - 1}` : `0–${bands.medium_min - 1}`;
-  return { total, max, band, range };
+  return { total, max, band, range, capped };
 }
 
 export const BAND_LEVEL = { Low: 1, Medium: 2, High: 3 };
