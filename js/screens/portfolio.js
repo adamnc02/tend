@@ -1,6 +1,6 @@
 import { esc, money, pct, signClass, ago } from '../format.js';
 import { portfolioView, historySeries, todayChange, netContributions, isaUsed, periodSlice, londonDay, taxYear, expiryText, tradeTitle, confidence } from '../model.js';
-import { band, splitBar, splitLegend, isaCard, areaChart, monthAxis, chips, sliceTag, emptyState, tag, progress } from '../ui.js';
+import { band, splitBar, splitLegend, isaCard, areaChart, monthAxis, chips, sliceTag, emptyState, tag, progress, infoBtn, labelInfo } from '../ui.js';
 import { icon } from '../icons.js';
 import { ISA_ALLOWANCE } from '../config.js';
 
@@ -35,10 +35,11 @@ function holdingRow(r) {
   </div>`;
 }
 
-function group(title, g, hint) {
+function group(title, g, hint, topic) {
   if (!g.rows.length) return '';
+  const label = `${esc(title)} · ${pct(g.pct, { dp: 0 })}`;
   return `<section class="holdings-group">
-    <div class="group-head"><span class="label">${esc(title)} · ${pct(g.pct, { dp: 0 })}</span><span class="hint">${esc(hint)}</span></div>
+    <div class="group-head">${topic ? `<span class="label-info"><span class="label">${label}</span>${infoBtn(topic, `${title} weights`)}</span>` : `<span class="label">${label}</span>`}<span class="hint">${esc(hint)}</span></div>
     ${g.rows.map(holdingRow).join('')}
   </section>`;
 }
@@ -117,11 +118,11 @@ export function renderPortfolio(ctx) {
       <p class="hero-sub">${dayLine}${allLine}</p>
     </section>
     ${areaChart(periodSlice(series, '1Y', londonDay(ctx.now)), { height: 120, label: `Total value over the last 12 months, now ${money(pv.total)}` })}
-    <section style="display:flex;flex-direction:column;gap:10px">${splitBar(pv)}${splitLegend(pv)}</section>
+    <section style="display:flex;flex-direction:column;gap:10px">${splitBar(pv)}<div class="row-between" style="align-items:flex-start">${splitLegend(pv)}${infoBtn('core-active', 'core and active')}</div></section>
     ${recs.length ? waitingCard(recs[0], recs.slice(1), ctx) : ''}
     ${isaCard(isa)}
-    ${group('Core', pv.core, 'weight / target')}
-    ${group('Active', pv.active, 'of portfolio / cap')}
+    ${group('Core', pv.core, 'weight / target', 'weights')}
+    ${group('Active', pv.active, 'of portfolio / cap', 'weights')}
     ${group('Other', pv.other, 'not on the allow-list')}
     <p class="sync-foot">${syncFoot(ctx)}</p>
   </div>`;
@@ -130,7 +131,7 @@ export function renderPortfolio(ctx) {
     <div class="grid">
       <section class="card kpi"><span class="k-label">Total value</span><span class="k-value">${money(pv.total)}</span><span class="k-sub">${dayLine}${dayLine && allLine ? ' · ' : ''}${allLine.replace('class="muted"', `class="${signClass(allTime, 1)}"`)}</span></section>
       <section class="card kpi"><span class="k-label">Cash</span><span class="k-value">${money(pv.cash)}</span><span class="k-sub">${pv.reserved ? `+ ${money(pv.reserved)} reserved for orders` : `${pct(pv.cashPct, { dp: 0 })} of portfolio`}</span></section>
-      <section class="card kpi"><span class="k-label">Core / active split</span>${splitBar(pv)}${splitLegend(pv, { stacked: true })}</section>
+      <section class="card kpi">${labelInfo('Core / active split', 'core-active', 'k-label')}${splitBar(pv)}${splitLegend(pv, { stacked: true })}</section>
       ${isa ? `<section class="card kpi"><div class="row-between"><span class="k-label">ISA allowance ${esc(isa.taxYear)}</span><span class="small"><b class="fig">${money(isa.used, { dp: 0 })}</b> of ${money(isa.allowance, { dp: 0 })}</span></div>${progress(isa.used, isa.allowance)}<span class="k-sub">${money(Math.max(0, isa.allowance - isa.used), { dp: 0 })} left · resets 6 April</span></section>` : ''}
     </div>
     <div class="portfolio-main">
@@ -141,7 +142,7 @@ export function renderPortfolio(ctx) {
       </section>
       ${sideRecs(recs, ctx)}
     </div>
-    <span class="label">Holdings</span>
+    ${labelInfo('Holdings', 'weights')}
     ${table(pv)}
   </div>`;
 

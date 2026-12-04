@@ -9,9 +9,10 @@ import { renderSettings, NUMBER_SETTINGS } from './screens/settings.js';
 import { esc, money, pct, ago } from './format.js';
 import { staleMinutes, tradeTitle } from './model.js';
 import { icon, mark } from './icons.js';
-import { skeleton, warningStrip } from './ui.js';
+import { skeleton, warningStrip, infoBtn } from './ui.js';
+import { topicHtml, GUIDE_ORDER } from './help.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const MODE_KEY = 'tend:mode';
 const sample = isSample();
 const adapter = createAdapter();
@@ -103,7 +104,7 @@ function render() {
     <button class="btn compact" data-action="refresh"${state.busy.refresh ? ' disabled' : ''}>${state.busy.refresh ? '<span class="spinner" aria-hidden="true"></span>' : icon('refresh', 18)} Refresh</button>` : '';
 
   $('#app').innerHTML = `
-  ${state.mode === 'demo' ? '<div class="demo-band" role="note">Demo · paper account · no real money</div>' : ''}
+  ${state.mode === 'demo' ? `<div class="demo-band" role="note">Demo · paper account · no real money ${infoBtn('practice', 'the practice account')}</div>` : ''}
   <div class="app">
     <aside class="sidebar">
       <a class="brand" href="#/">${mark(30)}<span class="wordmark">tend</span></a>
@@ -198,6 +199,22 @@ function openSheet(html, onAction) {
   return back;
 }
 function closeSheet() { sheetCleanup?.(); sheetCleanup = null; }
+
+// The beginner's guide: one topic, or (topic 'guide') all of them.
+function helpSheet(topic) {
+  const s = state.data?.settings || {};
+  const full = topic === 'guide';
+  const body = full
+    ? `<h2>Beginner's guide</h2><div class="help">${GUIDE_ORDER.map((t) => topicHtml(t, s)).join('')}</div>`
+    : `<div class="help">${topicHtml(topic, s)}</div><p class="help-note">An explanation of how tend works, not investment advice.</p>`;
+  const back = openSheet(`${body}
+    <div class="sheet-actions"${full ? ' style="grid-template-columns:1fr"' : ''}>${full ? '' : '<button class="btn" data-sheet="full">Read the whole guide</button>'}<button class="btn primary" data-sheet="cancel">Done</button></div>`,
+  (a) => {
+    if (a === 'cancel') closeSheet();
+    if (a === 'full') helpSheet('guide');
+  });
+  back.querySelector('.sheet').scrollTop = 0;
+}
 
 // Approve: confirm, then the order (Phase 3 places it via the order service).
 function approveFlow(id) {
@@ -345,6 +362,8 @@ function editAllowList() {
   const list = () => state.data.instruments.slice().sort((a, b) => a.slice.localeCompare(b.slice) || a.symbol.localeCompare(b.symbol));
   const body = (results = []) => `<h2>Allow-list</h2>
     <p class="small muted">Only these instruments can ever be traded. Each is Core (with a target weight) or Active.</p>
+    <details class="help-more"><summary>What the allow-list does</summary><div class="help">${topicHtml('allow-list', state.data.settings).replace(/<h3>.*?<\/h3>/, '')}</div></details>
+    <details class="help-more"><summary>Before adding a fund: what to check</summary><div class="help">${topicHtml('checklist', state.data.settings).replace(/<h3>.*?<\/h3>/, '')}</div></details>
     <div>${list().map((i) => `<div class="allow-row">
       <span><b>${esc(i.symbol)}</b><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.name)}</span></span>
       <select data-sheet="slice" data-ticker="${esc(i.ticker)}" aria-label="${esc(i.symbol)} slice"><option value="core"${i.slice === 'core' ? ' selected' : ''}>Core</option><option value="active"${i.slice === 'active' ? ' selected' : ''}>Active</option></select>
@@ -442,6 +461,7 @@ document.addEventListener('click', (e) => {
       if (matchMedia('(max-width: 999.98px)').matches) { location.hash = `#/trades/${el.dataset.id}`; requestAnimationFrame(() => $('#rec-detail')?.scrollIntoView({ behavior: 'smooth' })); }
       else { location.hash = `#/trades/${el.dataset.id}`; }
       break;
+    case 'help': helpSheet(el.dataset.topic); break;
     case 'approve': approveFlow(el.dataset.id); break;
     case 'edit-down': editDownFlow(el.dataset.id); break;
     case 'reject': rejectFlow(el.dataset.id); break;

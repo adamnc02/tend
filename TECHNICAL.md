@@ -17,6 +17,7 @@ js/format.js               money, percent, points, dates (Europe/London), esc()
 js/ui.js                   shared components as HTML strings: confidence band, dots, tags, split bar,
                            progress, switch, chips, area and multi-line SVG charts, skeleton, warning strip
 js/icons.js                1.8px line icons and the mark
+js/help.js                 the beginner's guide: topics (title + body from settings), GUIDE_ORDER, topicHtml()
 js/screens/*.js            portfolio, trades (live + demo), activity, results, settings: pure functions of ctx
 js/data/index.js           ?sample → sample adapter, otherwise Supabase
 js/data/sample.js          the sample data (reproduces the design's figures)
@@ -36,6 +37,13 @@ value inserted into markup goes through `esc()`.
 
 Phone and laptop layouts differ (handoff §4: tab bar under 720px, sidebar above). Where a screen's
 structure differs, both are rendered and `.only-mobile` / `.only-laptop` hide one.
+
+**The guide.** `infoBtn(topic)` / `labelInfo(text, topic)` (ui.js) render an ⓘ with `data-action="help"`;
+`helpSheet(topic)` opens that topic, and topic `guide` opens all of them in `GUIDE_ORDER`. A figure that is
+a setting (split, drift band, caps, order limit, `cost_model`, `score_thresholds`) is read from
+`settings`; when it isn't loaded, the sentence is written without it. The strategy parameters (10 and 12
+months, top 2) describe tend-research's strategies and are written in the text. The allow-list sheet
+holds the allow-list and checklist topics as `<details>`.
 
 **Sheets** (Approve confirm, Edit down, Reject, every settings editor, the allow-list) are appended to
 `document.body`, never inside a scrolling container. Escape or a tap on the backdrop closes them.
@@ -103,7 +111,8 @@ iPhone app means planning a re-registration.
 
 ## 6. Testing
 
-- `node --test tests/model.test.mjs`: the maths, tax-year edges, formatting and the sample figures.
+- `node --test tests/model.test.mjs`: the maths, tax-year edges, formatting, the sample figures, and
+  that every guide topic renders with and without settings.
 - Local: serve the repo root with no-cache headers on port 8000, then open `http://localhost:8000/?sample`.
   `http://localhost:8000/` (signed in) must be in Supabase's Redirect URLs allow-list.
 - The phone cannot reach `localhost`: use the Mac's LAN address, `http://<mac-ip>:8000/?sample`.

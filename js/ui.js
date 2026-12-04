@@ -14,6 +14,16 @@ export function dots(score) {
   return `<span class="dots" role="img" aria-label="Score ${score} of 2"><span class="dot${score >= 1 ? ' on' : ''}"></span><span class="dot${score >= 2 ? ' on' : ''}"></span></span>`;
 }
 
+// An info button: opens a topic of the beginner's guide (js/help.js).
+export function infoBtn(topic, about) {
+  return `<button type="button" class="info-btn" data-action="help" data-topic="${esc(topic)}" aria-label="About ${esc(about)}">${icon('info', 18)}</button>`;
+}
+
+// A section label with an info button beside it.
+export function labelInfo(text, topic, cls = 'label') {
+  return `<span class="label-info"><span class="${cls}">${esc(text)}</span>${infoBtn(topic, text)}</span>`;
+}
+
 export function tag(text, kind = '') {
   return `<span class="tag ${kind}">${esc(text)}</span>`;
 }

@@ -154,3 +154,28 @@ test('cash is free cash; money reserved for orders is separate but still uninves
   assert.equal(v.reserved, 500);
   assert.equal(Math.round(v.cashPct + v.other.pct), 100);
 });
+
+// ---------------------------------------------------------------- the guide
+import { TOPICS, GUIDE_ORDER, topicHtml } from '../js/help.js';
+import { SAMPLE_SETTINGS } from '../js/data/sample.js';
+
+test('every guide topic renders, with settings and without', () => {
+  assert.deepEqual([...GUIDE_ORDER].sort(), Object.keys(TOPICS).sort(), 'the whole guide shows every topic');
+  for (const id of GUIDE_ORDER) {
+    for (const s of [SAMPLE_SETTINGS, {}, null]) {
+      const html = topicHtml(id, s);
+      assert.match(html, /^<h3>/);
+      assert.doesNotMatch(html, /undefined|NaN|null|—|\[object/, `${id} with ${s ? Object.keys(s).length : 'no'} settings`);
+    }
+  }
+});
+
+test('settings figures come from the settings, not the text', () => {
+  const s = { ...SAMPLE_SETTINGS, split: { core: 70, active: 30 }, drift_threshold_pts: 7.5,
+    cost_model: { spread_bps: 12, fx_fee_pct: 0.25, trust_stamp_duty_pct: 0.5 } };
+  assert.match(topicHtml('core-active', s), /70% core and 30% active/);
+  assert.match(topicHtml('weights', s), /more than 7\.5 points/);
+  assert.match(topicHtml('rules', s), /12 basis points.*0\.25% currency fee/s);
+  assert.doesNotMatch(topicHtml('core-active', {}), /\d+% core/, 'no split setting, no split figure');
+  assert.equal(topicHtml('no-such-topic', s), '');
+});
