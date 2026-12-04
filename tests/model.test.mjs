@@ -89,12 +89,17 @@ test('the sample reproduces the design figures', () => {
   assert.equal(isaUsed(s.movements.filter((m) => m.accountId === 'live-isa'), londonDay(now)), 14200);
 });
 
-test('confidence bands come from config, and a zero sample score caps at Low', () => {
+test('confidence bands come from config, and a zero sample or benchmark score caps at Low', () => {
   const bands = { medium_min: 6, high_min: 10 };
   const mk = (scores) => scores.map((score, i) => ({ key: ['oos_return', 'hit_rate', 'max_drawdown', 'sample_size', 'consistency', 'costs'][i], score }));
-  assert.deepEqual(confidence(mk([1, 1, 1, 2, 1, 2]), bands), { total: 8, max: 12, band: 'Medium', range: '6–9' });
+  assert.deepEqual(confidence(mk([1, 1, 1, 2, 1, 2]), bands), { total: 8, max: 12, band: 'Medium', range: '6–9', capped: null });
   assert.equal(confidence(mk([2, 2, 2, 2, 1, 1]), bands).band, 'High');
   assert.equal(confidence(mk([2, 2, 2, 0, 2, 2]), bands).band, 'Low');
+  assert.equal(confidence(mk([2, 2, 2, 0, 2, 2]), bands).capped, 'sample');
+  const loser = confidence(mk([0, 2, 2, 2, 2, 2]), bands);
+  assert.equal(loser.total, 10);
+  assert.equal(loser.band, 'Low', "doesn't beat its benchmark: Low however high the rest");
+  assert.equal(loser.capped, 'benchmark');
   assert.equal(confidence(mk([2, 2, 2, 2, 1, 1]), { medium_min: 6, high_min: 11 }).band, 'Medium');
 });
 
