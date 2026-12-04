@@ -18,6 +18,9 @@ export const SAMPLE_SETTINGS = {
   confidence_bands: { medium_min: 6, high_min: 10 },
   isa_allowance: 20000,
   notifications: { new_live_rec: true, demo_trade: false, guardrail_block: true, monthly_review: true },
+  // The research settings, as the Phase 2 migration seeds them.
+  cost_model: { spread_bps: 10, fx_fee_pct: 0.15, trust_stamp_duty_pct: 0.5 },
+  score_thresholds: { excess_pct: [0, 2], hit_rate_pct: [50, 60], max_drawdown_pct: [35, 20], min_signals: [20, 50], consistency_pct: [50, 70], cost_drag_pct: [1.0, 0.5] },
 };
 
 const INSTRUMENTS = [

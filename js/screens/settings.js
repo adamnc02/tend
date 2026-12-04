@@ -1,5 +1,5 @@
 import { esc, money, pct, num } from '../format.js';
-import { switchEl } from '../ui.js';
+import { switchEl, labelInfo } from '../ui.js';
 import { icon } from '../icons.js';
 
 // Every editable number: label, caption, unit, bounds. Values live in
@@ -14,6 +14,18 @@ export const NUMBER_SETTINGS = {
   drift_threshold_pts: { label: 'Rebalance when drift exceeds', caption: () => 'Checked weekly', unit: 'pts', min: 0.5, max: 50, step: 0.5, fmt: (v) => `${num(v, 1)} pts` },
   recommendation_expiry_days: { label: 'Recommendations expire after', unit: 'days', min: 1, max: 30, step: 1, fmt: (v) => `${num(v)} trading days` },
 };
+
+const GUIDE_TOPICS = [
+  ['weights', 'What a weight is'],
+  ['core-active', 'Core and active'],
+  ['rules', 'The four rules'],
+  ['allow-list', 'The allow-list'],
+  ['checklist', 'Before adding a fund'],
+  ['benchmark', 'The benchmark'],
+  ['results', 'Reading the test results'],
+  ['practice', 'Live and Demo'],
+  ['learn', 'Where to learn and get help'],
+];
 
 const NOTIFY = [
   ['new_live_rec', 'New live recommendation', 'Push notification'],
@@ -50,15 +62,15 @@ export function renderSettings(ctx) {
   </section>
   <div class="settings-cols">
     <section class="card">
-      <span class="label">Portfolio split</span>
+      ${labelInfo('Portfolio split', 'core-active')}
       <div>${row({ action: 'edit-split', key: 'split', label: 'Core / active', caption: 'Contributions split the same way', value: s.split ? `${num(s.split.core)} / ${num(s.split.active)}` : 'Not set' })}</div>
     </section>
     <section class="card">
-      <span class="label">Allow-list</span>
+      ${labelInfo('Allow-list', 'allow-list')}
       <div>${row({ action: 'edit-allow', key: 'allow', label: 'Instruments', caption: 'Nothing else can ever be traded', value: n ? `${n} ETFs and trusts` : 'None yet' })}</div>
     </section>
     <section class="card">
-      <span class="label">Core target weights</span>
+      ${labelInfo('Core target weights', 'weights')}
       <div>
         ${core.length ? core.map((i) => row({ action: 'edit-weight', key: i.ticker, label: `${i.symbol} · ${i.name}`, value: i.targetWeight == null ? 'Not set' : esc(pct(i.targetWeight, { dp: i.targetWeight % 1 ? 1 : 0 })) })).join('')
           : '<p class="small muted" style="padding:12px 0">No core instruments yet. Add them to the allow-list as Core, then set their weights here.</p>'}
@@ -72,7 +84,7 @@ export function renderSettings(ctx) {
       <p class="caption muted" style="padding-top:8px">Push notifications are switched on with live approvals in Phase 3.</p></div>
     </section>
     <section class="card">
-      <span class="label">Guardrails</span>
+      ${labelInfo('Guardrails', 'practice')}
       <div>
         ${numRow('max_single_order_gbp', s)}
         ${numRow('max_single_order_pct', s)}
@@ -82,6 +94,13 @@ export function renderSettings(ctx) {
         ${numRow('stale_price_minutes', s)}
         ${numRow('recommendation_expiry_days', s)}
         ${row({ action: 'none', key: 'live_order_type', label: 'Live order type', caption: 'Market orders allowed in demo', value: 'Limit only', disabled: true })}
+      </div>
+    </section>
+    <section class="card">
+      <span class="label">Beginner's guide</span>
+      <div>
+        <button class="srow" data-action="help" data-topic="guide"><span class="lbl"><b>Read the whole guide</b><span>How tend works, in plain English. Not investment advice.</span></span><span class="val">${icon('book', 18)}${icon('chevron', 18)}</span></button>
+        ${GUIDE_TOPICS.map(([t, label]) => `<button class="srow" data-action="help" data-topic="${t}"><span class="lbl"><b>${esc(label)}</b></span><span class="val">${icon('chevron', 18)}</span></button>`).join('')}
       </div>
     </section>
     <section class="card">

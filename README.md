@@ -18,6 +18,9 @@ Live at **https://adamnc02.github.io/tend/**. Sample data, no sign-in:
 | **Results** | Empty until Phases 2–3 | Core vs active vs benchmark, 12-month review, calibration, strategies, monthly review |
 | **Settings** | Kill switch, split, core target weights, guardrails, allow-list, notifications; every change logged | Same, in memory |
 
+**Info buttons** (ⓘ) open the beginner's guide at the topic beside them; Settings → Beginner's guide
+opens every topic. It explains how tend works and names no funds.
+
 The **Live / Demo** segment switches every screen between the real accounts and the Trading 212
 practice account. Demo is always amber, with a full-width band.
 

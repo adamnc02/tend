@@ -391,6 +391,25 @@ table.data .tk { font: 600 15px/1.2 var(--font-body); }
 .kill.on { background: rgba(255, 92, 122, 0.14); }
 .kill.on .switch[aria-checked="true"] { background: var(--color-loss); }
 
+/* -------------------------------------------------------- info and guide */
+.label-info { display: inline-flex; align-items: center; gap: 2px; }
+.info-btn {
+  width: 32px; height: 32px; margin: -6px 0; display: inline-grid; place-items: center; flex: none;
+  border: 0; border-radius: 50%; background: transparent; color: var(--color-muted); cursor: pointer;
+}
+.info-btn:hover, .info-btn:focus-visible { color: var(--color-primary); }
+.demo-band .info-btn { color: inherit; width: 28px; height: 28px; vertical-align: middle; }
+.demo-band .info-btn:hover, .demo-band .info-btn:focus-visible { color: inherit; opacity: .7; }
+.help { display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }
+.help h3 { font: 600 17px/1.3 var(--font-display); margin-top: 6px; }
+.help ul, .help ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.help i { color: var(--color-muted); }
+.help a { color: var(--color-primary); }
+.help-note { font: var(--text-small); color: var(--color-muted); }
+details.help-more { border-top: 1px solid var(--color-line); padding-top: 10px; }
+details.help-more summary { cursor: pointer; color: var(--color-primary); font: 500 15px/1.2 var(--font-body); min-height: var(--tap-min); display: flex; align-items: center; }
+details.help-more[open] summary { margin-bottom: 6px; }
+
 /* ------------------------------------------------------------ sheet, toast */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(3, 5, 12, 0.66); display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
