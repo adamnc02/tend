@@ -121,7 +121,8 @@ iPhone app means planning a re-registration.
 
 - `node --test tests/*.test.mjs`: the maths, tax-year edges, formatting, the sample figures, that every
   guide topic renders with and without settings, and the research view (latest backtest, review choice,
-  left-out reasons, escaping, the sample's coherence).
+  left-out reasons, escaping, the sample's coherence), and the core benchmark's symbol check and
+  Settings row.
 - Local: serve the repo root with no-cache headers on port 8000, then open `http://localhost:8000/?sample`.
   `http://localhost:8000/` (signed in) must be in Supabase's Redirect URLs allow-list.
 - The phone cannot reach `localhost`: use the Mac's LAN address, `http://<mac-ip>:8000/?sample`.

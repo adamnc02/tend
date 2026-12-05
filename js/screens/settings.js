@@ -15,6 +15,16 @@ export const NUMBER_SETTINGS = {
   recommendation_expiry_days: { label: 'Recommendations expire after', unit: 'days', min: 1, max: 30, step: 1, fmt: (v) => `${num(v)} trading days` },
 };
 
+// The core benchmark is a Yahoo Finance symbol (the research job fetches its
+// prices from there): letters, digits and . - = ^, as VWRL.L or ^FTSE are
+// written. Empty clears it. The job checks the symbol exists on its next run.
+export function parseBenchmark(input) {
+  const v = String(input ?? '').trim().toUpperCase();
+  if (v === '') return { value: '' };
+  if (!/^[A-Z0-9^][A-Z0-9.=^-]{0,19}$/.test(v)) return { error: 'Use the symbol as Yahoo Finance writes it: letters, digits and . - = ^ only, up to 20 characters.' };
+  return { value: v };
+}
+
 const GUIDE_TOPICS = [
   ['weights', 'What a weight is'],
   ['core-active', 'Core and active'],
@@ -77,6 +87,10 @@ export function renderSettings(ctx) {
         ${core.length && Math.abs(coreSum - 100) > 0.01 ? `<p class="small loss" style="padding:8px 0">Core weights add up to ${esc(pct(coreSum, { dp: 1 }))}, not 100%.</p>` : ''}
         ${numRow('drift_threshold_pts', s)}
       </div>
+    </section>
+    <section class="card">
+      ${labelInfo('Benchmark', 'benchmark')}
+      <div>${row({ action: 'edit-benchmark', key: 'benchmark_symbol', label: 'Core benchmark', caption: 'What the core is compared with', value: s.benchmark_symbol ? esc(s.benchmark_symbol) : 'Not set' })}</div>
     </section>
     <section class="card">
       <span class="label">Notifications</span>
