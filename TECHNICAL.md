@@ -18,14 +18,16 @@ js/ui.js                   shared components as HTML strings: confidence band, d
                            progress, switch, chips, area and multi-line SVG charts, skeleton, warning strip
 js/icons.js                1.8px line icons and the mark
 js/help.js                 the beginner's guide: topics (title + body from settings), GUIDE_ORDER, topicHtml()
+js/research.js             tend-research's rows → the Results screen's strategy research (researchView, pickReview, leftOutText)
 js/screens/*.js            portfolio, trades (live + demo), activity, results, settings: pure functions of ctx
 js/data/index.js           ?sample → sample adapter, otherwise Supabase
 js/data/sample.js          the sample data (reproduces the design's figures)
+js/data/sample-research.js sample research rows, shaped like the tend research tables
 js/data/sample-adapter.js  in-memory adapter; Approve/Reject run the same guardrail checks
 js/data/supabase.js        PostgREST adapter for the tend schema
 js/config.js               Supabase URL + publishable key (public), schema, auth storage key
 vendor/                    supabase-js 2.116.0 UMD build (window.supabase)
-tests/model.test.mjs       node --test tests/model.test.mjs
+tests/*.test.mjs           node --test tests/*.test.mjs
 ```
 
 ## 2. Rendering
@@ -54,8 +56,9 @@ Both adapters implement:
 
 - `start()` → `{ state, user?, message?, authNote? }`; states `ready`, `signed-out`, `offline`,
   `not-owner`, `not-exposed` (PGRST106), `not-setup`, `error`
-- `load(mode)` → `{ accounts, positions, dailyValues, movements, instruments, settings, sync,
-  recommendations, autoTrades, activity, results, demoSummary }` for `live` or `demo`
+- `load(mode)` → `{ accounts, positions, dailyValues, movements, instruments, settings, sync, research,
+  recommendations, autoTrades, activity, results, demoSummary }` for `live` or `demo` (`research` is the
+  same in both)
 - `refresh(mode)` → `{ ok, message, skipped }`
 - `saveSetting(key, value, label)`, `saveInstrument({ticker, slice, targetWeight}, label)`,
   `removeInstrument(ticker, label)`, `searchInstruments(q)`
@@ -72,6 +75,11 @@ Both adapters implement:
   `daily_values`, the last 10 days of `daily_prices` before today (yesterday's price per holding),
   every `cash_movements` row, `instrument_config` with its `instruments` name, `settings`, the latest
   `sync_runs` row and the last 300 `settings_change` rows.
+- Research reads (in parallel with the above): the latest finished `research_runs` row, every
+  `strategies` row, the last 200 `backtest_runs` with `scores` and `backtest_folds` embedded, the last
+  500 `critic_reviews`, and `market_symbols` names for the benchmarks. `researchView()` keeps each
+  strategy's latest backtest and its latest review by Claude (a template review only when Claude has
+  none). A failed research read sets `research.error`, shown on Results; the rest of the load goes on.
 - An account appears only once it has synced (`account_state.synced_at`). With none, Portfolio shows
   the set-up empty state.
 - `sync.status` is `error` when an account's `last_error_at` is later than its `synced_at`.
@@ -111,8 +119,9 @@ iPhone app means planning a re-registration.
 
 ## 6. Testing
 
-- `node --test tests/model.test.mjs`: the maths, tax-year edges, formatting, the sample figures, and
-  that every guide topic renders with and without settings.
+- `node --test tests/*.test.mjs`: the maths, tax-year edges, formatting, the sample figures, that every
+  guide topic renders with and without settings, and the research view (latest backtest, review choice,
+  left-out reasons, escaping, the sample's coherence).
 - Local: serve the repo root with no-cache headers on port 8000, then open `http://localhost:8000/?sample`.
   `http://localhost:8000/` (signed in) must be in Supabase's Redirect URLs allow-list.
 - The phone cannot reach `localhost`: use the Mac's LAN address, `http://<mac-ip>:8000/?sample`.

@@ -2,6 +2,7 @@
 // invented to match the design handoff; none of it is advice or a real account.
 // Dates are relative to "now" so expiry countdowns and "today" read correctly.
 import { londonDay, round2, taxYear } from '../model.js';
+import { sampleResearch } from './sample-research.js';
 
 export const SAMPLE_SETTINGS = {
   kill_switch: false,
@@ -211,7 +212,7 @@ export function buildSample(now = new Date()) {
   };
 
   const syncAt = new Date(now.getTime() - 2 * 60000).toISOString();
-  const common = { instruments: INSTRUMENTS, activity, results };
+  const common = { instruments: INSTRUMENTS, activity, results, research: sampleResearch(now) };
   return {
     settings: structuredClone(SAMPLE_SETTINGS),
     live: {

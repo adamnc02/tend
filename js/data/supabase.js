@@ -3,6 +3,7 @@
 // Trading 212 data is written by the tend-sync Edge Function, never by the app.
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SCHEMA, SUPABASE_JS_VERSION, SYNC_FUNCTION, AUTH_STORAGE_KEY, redirectTo } from '../config.js';
 import { londonDay } from '../model.js';
+import { researchView } from '../research.js';
 
 const ATTEMPT_KEY = 'tend:auth:attempt';
 const n = (v) => (v == null ? null : Number(v));
@@ -96,6 +97,7 @@ export function createSupabaseAdapter() {
       const none = ids.length === 0;
       const q = (t, cols) => client.from(t).select(cols).in('account_id', none ? ['-'] : ids);
 
+      const researchP = loadResearch(client);
       const [state, pos, daily, prices, moves, cfg, settingsRows, runs, changes] = await Promise.all([
         q('account_state', '*'),
         q('positions', '*'),
@@ -108,6 +110,7 @@ export function createSupabaseAdapter() {
         client.from('settings_change').select('at, key, label').order('at', { ascending: false }).limit(300),
       ]);
 
+      const research = await researchP;
       const stateBy = new Map(must(state, 'account_state').map((s) => [s.account_id, s]));
       const prev = new Map();
       for (const p of must(prices, 'daily_prices')) prev.set(`${p.account_id}|${p.ticker}`, n(p.current_price));
@@ -149,7 +152,9 @@ export function createSupabaseAdapter() {
           message: accountErr?.lastError || null,
           runStatus: run?.status || null,
         },
-        // Later phases: recommendations, orders and results don't exist yet.
+        // The research engine's results are the same in Live and Demo.
+        research,
+        // Later phases: recommendations, orders and trading results don't exist yet.
         recommendations: [], autoTrades: [], results: null, demoSummary: null,
         activity: must(changes, 'settings_change').map((c) => ({ at: c.at, mode: 'settings', status: 'changed', event: 'Changed', detail: c.label, slice: null, strategy: null, band: null })),
       };
@@ -196,6 +201,36 @@ export function createSupabaseAdapter() {
     async approve() { throw new Error('Live approvals arrive in Phase 3.'); },
     async reject() { throw new Error('Live approvals arrive in Phase 3.'); },
   };
+}
+
+// The research tables (written by tend-research; the owner reads them). A
+// failure here shows on the Results screen instead of failing the whole load.
+async function loadResearch(client) {
+  try {
+    const [runs, strategies, backtests, reviews] = await Promise.all([
+      client.from('research_runs').select('started_at, finished_at, status, detail').neq('status', 'running')
+        .order('id', { ascending: false }).limit(1),
+      client.from('strategies').select('id, slice, kind, benchmark, description'),
+      client.from('backtest_runs').select(`id, strategy_id, created_at, data_from, data_to, n_folds, years_tested,
+        oos_return_pct, benchmark_return_pct, excess_return_pct, hit_rate_pct, max_drawdown_pct, n_signals,
+        consistency_pct, cost_drag_pct, turnover_pct,
+        scores(excess_pts, hit_rate_pts, drawdown_pts, sample_pts, consistency_pts, costs_pts, total, band, sample_capped),
+        backtest_folds(fold, test_to, strategy_return_pct, benchmark_return_pct, n_signals)`)
+        .order('created_at', { ascending: false }).limit(200),
+      client.from('critic_reviews').select('strategy_id, verdict, flags, text, model, created_at')
+        .order('created_at', { ascending: false }).limit(500),
+    ]);
+    const strats = must(strategies, 'strategies');
+    const benches = [...new Set(strats.map((s) => s.benchmark).filter((b) => b && b !== 'core'))];
+    const symbols = benches.length
+      ? must(await client.from('market_symbols').select('symbol, name').in('symbol', benches), 'market_symbols') : [];
+    return researchView({
+      run: must(runs, 'research_runs')[0] || null, strategies: strats,
+      backtests: must(backtests, 'backtest_runs'), reviews: must(reviews, 'critic_reviews'), symbols,
+    });
+  } catch (e) {
+    return { run: null, strategies: [], error: e.message };
+  }
 }
 
 function readAttempt() {
