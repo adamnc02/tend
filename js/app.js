@@ -5,7 +5,7 @@ import { renderPortfolio, openRecs } from './screens/portfolio.js';
 import { renderTrades, findRec } from './screens/trades.js';
 import { renderActivity, filteredActivity, activityCsv } from './screens/activity.js';
 import { renderResults } from './screens/results.js';
-import { renderSettings, NUMBER_SETTINGS } from './screens/settings.js';
+import { renderSettings, NUMBER_SETTINGS, parseBenchmark } from './screens/settings.js';
 import { esc, money, pct, ago } from './format.js';
 import { staleMinutes, tradeTitle } from './model.js';
 import { icon, mark } from './icons.js';
@@ -335,6 +335,27 @@ function editSplit() {
   });
 }
 
+function editBenchmark() {
+  const cur = state.data.settings.benchmark_symbol || '';
+  openSheet(`<h2>Core benchmark</h2>
+    <p class="small muted">The price series the core is compared with. Enter its symbol as Yahoo Finance shows it: a London listing ends in .L, an index starts with ^. It doesn't have to be on the allow-list.</p>
+    <div class="field"><label for="bm-v">Yahoo Finance symbol</label>
+      <input id="bm-v" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="${esc(cur)}"></div>
+    <p class="small muted">The next research run fetches its prices; if the symbol is wrong, Results says so. Changing it later starts a new version of the core rule. Leave it empty to clear it: nothing is scored without one.</p>
+    <p class="small loss" id="bm-err"></p>
+    <div class="sheet-actions"><button class="btn" data-sheet="cancel">Cancel</button><button class="btn primary" data-sheet="save">Save</button></div>`,
+  (a, el, back) => {
+    if (a === 'cancel') return closeSheet();
+    if (a === 'save') {
+      const r = parseBenchmark(back.querySelector('#bm-v').value);
+      if (r.error) { back.querySelector('#bm-err').textContent = r.error; return; }
+      closeSheet();
+      if (r.value === cur) return;
+      saveSetting('benchmark_symbol', r.value, !r.value ? `Core benchmark cleared (was ${cur})` : cur ? `Core benchmark ${cur} → ${r.value}` : `Core benchmark set to ${r.value}`);
+    }
+  });
+}
+
 function editWeight(ticker) {
   const i = state.data.instruments.find((x) => x.ticker === ticker);
   if (!i) return;
@@ -468,6 +489,7 @@ document.addEventListener('click', (e) => {
     case 'edit-number': editNumber(el.dataset.key); break;
     case 'edit-split': editSplit(); break;
     case 'edit-weight': editWeight(el.dataset.key); break;
+    case 'edit-benchmark': editBenchmark(); break;
     case 'edit-allow': editAllowList(); break;
     case 'toggle': toggle(el.dataset.key); break;
     case 'export-csv': exportCsv(); break;

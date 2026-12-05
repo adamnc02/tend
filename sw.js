@@ -8,7 +8,7 @@
 // - No push handler yet: push arrives with live approvals in Phase 3. Adding one later
 //   changes this file, which on iOS means planning a re-registration
 //   (MIGRATION-LESSONS §69).
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `tend-shell-${VERSION}`;
 const FONT_CACHE = 'tend-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com';

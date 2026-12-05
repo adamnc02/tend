@@ -16,7 +16,7 @@ Live at **https://adamnc02.github.io/tend/**. Sample data, no sign-in:
 | **Trades** | Empty: recommendations start in Phase 3 | Waiting recommendations with evidence, confidence, Approve / Edit down / Reject, guardrail blocks, expiry; Demo: trades placed automatically |
 | **Activity** | Every settings and allow-list change | Recommendations, decisions, orders, fills, settings changes; filters; CSV export |
 | **Results** | Strategy research: each rule's latest backtest, its confidence band and six scored figures, its year-by-year test windows, and the backtest critic's review (Claude's, or an automatic one); why any rule was left out of the last run. Trading results start in Phase 3 | Core vs active vs benchmark, 12-month review, calibration, strategies, monthly review, and sample strategy research |
-| **Settings** | Kill switch, split, core target weights, guardrails, allow-list, notifications; every change logged | Same, in memory |
+| **Settings** | Kill switch, split, core target weights, the core benchmark, guardrails, allow-list, notifications; every change logged | Same, in memory |
 
 **Info buttons** (ⓘ) open the beginner's guide at the topic beside them; Settings → Beginner's guide
 opens every topic. It explains how tend works and names no funds.
