@@ -1,5 +1,6 @@
-import { esc, pct, pts, signClass, dayMonth } from '../format.js';
-import { chips, multiLine, monthAxis, emptyState, infoBtn, labelInfo } from '../ui.js';
+import { esc, pct, pts, num, signClass, dayMonth, time, monthShort } from '../format.js';
+import { chips, multiLine, monthAxis, emptyState, infoBtn, labelInfo, band, dots, sliceTag, tag } from '../ui.js';
+import { VERDICTS, FLAG_LABELS } from '../research.js';
 
 const GUIDE_LINKS = [['rules', 'The four rules'], ['results', 'Reading the results'], ['benchmark', 'The benchmark']]
   .map(([t, l]) => `<button class="btn compact" data-action="help" data-topic="${t}">${esc(l)}</button>`).join('');
@@ -15,8 +16,9 @@ function rebase(values) {
 export function renderResults(ctx) {
   const r = ctx.data.results;
   if (!r) {
-    return `<section class="card">${emptyState('No results yet.',
-      'Core vs active vs benchmark, per-strategy results and calibration start once the research engine (Phase 2) and demo trading (Phase 3) have something to measure. Until then, the Portfolio tab shows how the account itself is doing.',
+    return `${renderResearch(ctx.data.research)}
+    <section class="card">${emptyState('No trading results yet.',
+      'Core vs active vs benchmark on your own accounts, and how well the confidence bands predict outcomes, start once demo trading (Phase 3) has something to measure. Until then, the Portfolio tab shows how the account itself is doing.',
       `<div class="btn-row" style="justify-content:center;flex-wrap:wrap">${GUIDE_LINKS}</div>`)}</section>`;
   }
   const n = Math.min(r.days.length, PERIOD_POINTS[ctx.ui.resultsPeriod] || 52);
@@ -67,6 +69,71 @@ export function renderResults(ctx) {
       <div class="row-between"><span class="label">${esc(r.monthly.month)} review</span><span class="small muted">Written by Claude</span></div>
       <p class="rationale">${esc(r.monthly.text)}</p>
     </section>
+  </div>
+  ${renderResearch(ctx.data.research)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Strategy research: tend-research's backtests, scores and critic reviews.
+// ---------------------------------------------------------------------------
+export function renderResearch(res) {
+  if (!res) return '';
+  const run = res.run;
+  const notes = [...(run?.leftOut || []), ...(run?.notes || [])];
+  const last = run ? `Last run ${esc(dayMonth(run.at))}, ${esc(time(run.at))}${run.status === 'ok' ? '' : ` · ${esc(run.status)}`}` : 'No research run yet';
+  const head = `<section class="card">
+    <div class="row-between" style="flex-wrap:wrap">${labelInfo('Strategy research', 'results')}<span class="small muted">${last}</span></div>
+    <p class="small muted">Each rule replayed on past prices, after costs, on years it was never tuned on. The figures are the code's; reviews are advice only and never change a score.</p>
+    ${res.error ? `<p class="small loss">Couldn't load the research results: ${esc(res.error)}</p>` : ''}
+    ${notes.length ? `<ul class="small research-notes">${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${!res.error && !res.strategies.length ? emptyState('No strategies tested yet.',
+      'Tests start once a benchmark is chosen and the allow-list has core funds with target weights. The research job runs every weekday evening.',
+      `<div class="btn-row" style="justify-content:center;flex-wrap:wrap"><button class="btn compact" data-action="help" data-topic="rules">The four rules</button><button class="btn compact" data-action="help" data-topic="benchmark">The benchmark</button></div>`) : ''}
+  </section>`;
+  if (!res.strategies.length) return head;
+  return `${head}<div class="results-grid">${res.strategies.map(strategyCard).join('')}</div>`;
+}
+
+function strategyCard(s) {
+  const f = s.figures, sc = s.score;
+  const year = (d) => String(d || '').slice(0, 4);
+  const capped = sc?.capped === 'benchmark' ? `Low because it didn't beat ${esc(s.benchmark)}.`
+    : sc?.capped === 'sample' ? 'Low because it made too few trades to judge.' : '';
+  return `<section class="card research">
+    <div class="row-between"><span class="r-title"><b>${esc(s.name)}</b>${sliceTag(s.slice)}</span>${sc ? band(sc.band) : '<span class="small muted">Not scored</span>'}</div>
+    <p class="small muted">${esc(s.description)}</p>
+    <p><span class="fig ${signClass(f.excess, 1)}" style="font-size:28px;font-weight:600">${pts(f.excess)}</span> <span class="muted">a year vs ${esc(s.benchmark)}</span></p>
+    <p class="small muted">${pct(f.oos)} a year against ${pct(f.bench)} · tested ${esc(year(s.tested.from))}–${esc(year(s.tested.to))}, ${esc(num(s.tested.years, 1))} years out of sample · ${esc(num(f.signals))} trades</p>
+    ${capped ? `<p class="small">${capped}</p>` : ''}
+    ${reviewBlock(s.review)}
+    <details class="help-more">
+      <summary>Figures and year by year</summary>
+      ${sc ? `<table class="data compact"><thead><tr><th>Figure</th><th class="r">Result</th><th class="r">Score</th></tr></thead><tbody>
+        ${[
+          ['Excess return', pts(f.excess), sc.points.excess],
+          ['Hit rate', pct(f.hitRate, { dp: 0 }), sc.points.hitRate],
+          ['Max drawdown', pct(f.maxDrawdown, { dp: 0 }), sc.points.drawdown],
+          ['Trades', num(f.signals), sc.points.sample],
+          ['Consistency', pct(f.consistency, { dp: 0 }), sc.points.consistency],
+          ['Cost drag', `${num(f.costDrag, 2)} pts`, sc.points.costs],
+        ].map(([k, v, p]) => `<tr><td>${esc(k)}</td><td class="r fig">${esc(v)}</td><td class="r">${dots(p)}</td></tr>`).join('')}
+        <tr><td><b>Total</b></td><td></td><td class="r"><b>${esc(num(sc.total))} of 12</b></td></tr>
+      </tbody></table>` : ''}
+      ${s.folds.length ? `<table class="data compact"><thead><tr><th>12 months to</th><th class="r">Rule</th><th class="r">${s.benchmark === 'the core' ? 'Core' : 'Benchmark'}</th><th class="r">Lead</th></tr></thead><tbody>
+        ${s.folds.map((w) => `<tr><td>${esc(monthShort(w.to))} ${esc(year(w.to))}</td><td class="r fig">${pct(w.mine, { sign: true })}</td><td class="r">${pct(w.bench, { sign: true })}</td><td class="r fig ${signClass(w.lead, 1)}">${pts(w.lead)}</td></tr>`).join('')}
+      </tbody></table>` : ''}
+      <p class="caption muted">${s.tested.at && !isNaN(Date.parse(s.tested.at)) ? `Tested ${esc(dayMonth(s.tested.at))}.` : ''} ${infoBtn('results', 'reading the results')}</p>
+    </details>
+  </section>`;
+}
+
+function reviewBlock(rv) {
+  if (!rv) return '<p class="small muted">Not reviewed yet.</p>';
+  const v = VERDICTS[rv.verdict] || { label: rv.verdict, cls: 'note' };
+  return `<div class="review">
+    <div class="row-between"><span class="pill ${v.cls}">${esc(v.label)}</span><span class="small muted">${rv.byClaude ? 'Written by Claude' : 'Automatic review'}</span></div>
+    ${rv.flags.length ? `<div class="flag-row">${rv.flags.map((x) => tag(FLAG_LABELS[x] || x)).join('')}</div>` : ''}
+    <p class="rationale">${esc(rv.text)}</p>
   </div>`;
 }
 

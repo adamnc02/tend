@@ -70,7 +70,7 @@ function pageSub(c) {
       return n ? `${n} recommendation${n === 1 ? '' : 's'} waiting for your approval` : 'Recommendations waiting for your approval';
     }
     case 'activity': return 'Every recommendation, decision, order and fill, newest first';
-    case 'results': return 'Core vs active vs benchmark, strategy results and calibration';
+    case 'results': return 'Strategy research, core vs active vs benchmark, and calibration';
     case 'settings': return 'Every change is logged in Activity';
     default: return '';
   }

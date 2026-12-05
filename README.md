@@ -8,14 +8,14 @@ account place themselves.
 Live at **https://adamnc02.github.io/tend/**. Sample data, no sign-in:
 **https://adamnc02.github.io/tend/?sample**.
 
-## What it does (Phase 1)
+## What it does
 
 | Screen | Real data now | Sample data (`?sample`) |
 |---|---|---|
 | **Portfolio** | Total value, cash, today's change, all-time return, 12-month chart, core/active split against target and cap, ISA allowance used this tax year, holdings grouped Core / Active / Other | Everything |
 | **Trades** | Empty: recommendations start in Phase 3 | Waiting recommendations with evidence, confidence, Approve / Edit down / Reject, guardrail blocks, expiry; Demo: trades placed automatically |
 | **Activity** | Every settings and allow-list change | Recommendations, decisions, orders, fills, settings changes; filters; CSV export |
-| **Results** | Empty until Phases 2–3 | Core vs active vs benchmark, 12-month review, calibration, strategies, monthly review |
+| **Results** | Strategy research: each rule's latest backtest, its confidence band and six scored figures, its year-by-year test windows, and the backtest critic's review (Claude's, or an automatic one); why any rule was left out of the last run. Trading results start in Phase 3 | Core vs active vs benchmark, 12-month review, calibration, strategies, monthly review, and sample strategy research |
 | **Settings** | Kill switch, split, core target weights, guardrails, allow-list, notifications; every change logged | Same, in memory |
 
 **Info buttons** (ⓘ) open the beginner's guide at the topic beside them; Settings → Beginner's guide

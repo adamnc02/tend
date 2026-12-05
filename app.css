@@ -367,6 +367,22 @@ table.data .tk { font: 600 15px/1.2 var(--font-body); }
 .cal-bar span { display: block; height: 100%; background: var(--color-primary); }
 .strategy { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-line); }
 .strategy b { font: 600 15px/1.3 var(--font-body); display: block; }
+/* strategy research */
+.pill.note { background: var(--color-hull-2); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
+.research { display: flex; flex-direction: column; gap: 10px; }
+.research p { margin: 0; }
+.research .r-title { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.research .r-title b { font: 600 17px/1.3 var(--font-body); }
+.research .review { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--color-line); padding-top: 12px; }
+.research .flag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.research details table { margin-bottom: 10px; }
+.research details .caption { display: flex; align-items: center; gap: 4px; }
+.research-notes { margin: 4px 0 0; padding-left: 18px; color: var(--color-muted); }
+.research-notes li + li { margin-top: 4px; }
+table.data.compact th, table.data.compact td { padding: 8px 6px; white-space: normal; }
+table.data.compact td.r { white-space: nowrap; }
+table.data.compact th:first-child, table.data.compact td:first-child { padding-left: 0; }
+table.data.compact th:last-child, table.data.compact td:last-child { padding-right: 0; }
 .results-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; }
 
 /* ---------------------------------------------------------------- settings */
